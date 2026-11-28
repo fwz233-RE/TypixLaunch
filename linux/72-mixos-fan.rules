@@ -1,0 +1,4 @@
+# Narrow ordinary-user ownership for CM5 cooling_fan PWM and cpu-thermal mode only.
+# mixosd runs unprivileged as pi and restores cpu-thermal mode=enabled on exit.
+SUBSYSTEM=="hwmon", ATTRS{name}=="pwmfan", RUN+="/bin/chown pi:pi /sys%p/pwm1", RUN+="/bin/chmod 0644 /sys%p/pwm1"
+SUBSYSTEM=="thermal", KERNEL=="thermal_zone0", ATTR{type}=="cpu-thermal", RUN+="/bin/chown pi:pi /sys%p/mode", RUN+="/bin/chmod 0644 /sys%p/mode"

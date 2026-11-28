@@ -1,0 +1,13 @@
+# OPTIONAL template, never installed automatically. Merge into the existing
+# ordinary-user mixosd unit after setting its actual service user/device/profile.
+[Service]
+RuntimeDirectory=mixos
+RuntimeDirectoryMode=0700
+# seatd access must be provisioned separately for the ordinary service account.
+# A dedicated seat avoids an ordinary graphical desktop competing for DRM.
+Environment=LIBSEAT_BACKEND=seatd
+KillMode=control-group
+TimeoutStopSec=8
+# Replace the unit's ExecStart locally with:
+# /usr/bin/python3 /opt/mixos/linux/mixosd.py --profile /etc/mixos/profile.json
+# --device /dev/serial/by-id/OPERATOR_VERIFIED_ID

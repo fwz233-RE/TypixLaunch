@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=RetroArch
+Name[zh_CN]=RetroArch 模拟器
+Exec=/usr/bin/retroarch --config=/etc/mixos/retroarch.cfg
+Icon=com.libretro.RetroArch
+Terminal=false
+Categories=Game;Emulator;

@@ -1,0 +1,26 @@
+# TEMPLATE ONLY: select the actual ordinary user/serial group and place a
+# reviewed cm4.json or cm5.json at /etc/mixos/profile.json. Its serial_device
+# must be this board's verified by-id/by-path; no copied CM5 identity is used.
+# Never install unchanged. Seatd/group access is a separate operator decision.
+[Unit]
+Description=MixOS unprivileged hybrid application host
+After=local-fs.target NetworkManager.service
+ConditionPathExists=/etc/mixos/profile.json
+
+[Service]
+Type=simple
+User=CONFIGURE_ORDINARY_USER
+Group=CONFIGURE_SERIAL_GROUP
+WorkingDirectory=/opt/mixos/linux
+ExecStart=/usr/bin/python3 /opt/mixos/linux/mixosd.py --profile /etc/mixos/profile.json --shell /bin/bash
+RuntimeDirectory=mixos
+RuntimeDirectoryMode=0700
+Restart=on-failure
+RestartSec=2
+KillMode=control-group
+TimeoutStopSec=8
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

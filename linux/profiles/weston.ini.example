@@ -1,0 +1,14 @@
+# OPTIONAL: operator reviews connector/seat access before installation.
+# Force DRM and kiosk: no desktop-shell, xwayland, terminal or background apps.
+[core]
+backend=drm-backend.so
+shell=kiosk-shell.so
+idle-time=0
+xwayland=false
+require-input=false
+
+[keyboard]
+keymap_layout=us
+
+# Add an [output] section with the locally verified connector/mode if needed.
+# Never guess HDMI/DSI names or select a device from a copied serial number.

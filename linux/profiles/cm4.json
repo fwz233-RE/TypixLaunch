@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "profile": "cm4",
+  "serial_device": null,
+  "display": {
+    "backend": null,
+    "runtime_dir": "/run/mixos",
+    "weston_config": "/etc/mixos/weston.ini"
+  }
+}

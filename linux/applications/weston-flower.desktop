@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Wayland 花朵演示
+Exec=/usr/bin/weston-flower
+Icon=application-x-executable
+Terminal=false
+X-MixOS-Mode=linux_display
+X-MixOS-Cols=80
+X-MixOS-Rows=28

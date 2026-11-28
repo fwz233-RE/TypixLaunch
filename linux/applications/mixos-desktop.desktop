@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Linux desktop
+Name[zh_CN]=Linux 桌面
+Exec=/usr/bin/labwc-pi
+Icon=user-desktop
+Terminal=false
+Categories=System;

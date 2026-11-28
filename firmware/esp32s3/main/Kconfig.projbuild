@@ -1,0 +1,27 @@
+menu "MixOS board verification"
+config MIXOS_STC_CALIBRATION_VERIFIED
+    bool "Board STC3117 calibration and cold-start initialization verified"
+    default y
+    help
+        Enables STC3117 little-endian calibration, coulomb-counting battery
+        capacity self-learning, and runtime estimation using the TypixDeck
+        0720 battery specification (604070 Li-ion, 10 mOhm sense resistor).
+        This is not battery charging control.
+
+config MIX_RGB_SCANOUT_HOOK
+    bool "Enable 0720 RGB pad gating for Linux display handoff"
+    default y
+    help
+        Use mix_rgb_owner.c to disable the 20 RGB pad outputs before switching
+        the display MUX. DMA and framebuffers remain alive internally; this is
+        electrical isolation, not a DMA power-saving mode. GPIO47/48 and LCD
+        boot SPI are never accessed. Disable to refuse Linux display handoff.
+        Re-audit the adapter when changing boards or ESP-IDF versions.
+config MIX_STATIC_DISPLAY_DIAGNOSTIC
+    bool "Show a bounded static RGB diagnostic before Linux startup"
+    default n
+    help
+        Present gray, deep blue, black and white once, then keep scanning
+        without UI submissions for 20 seconds. USB, audio and watchdog tasks
+        stay active. Intended only for an isolated diagnostic candidate.
+endmenu

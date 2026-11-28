@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Doom (Freedoom)
+Name[zh_CN]=Doom（自由内容）
+Exec=/usr/games/chocolate-doom -iwad /usr/share/games/doom/freedoom1.wad -window -width 512 -height 384
+Icon=chocolate-doom
+Terminal=false
+Categories=Game;

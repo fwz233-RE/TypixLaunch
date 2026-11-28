@@ -1,0 +1,4 @@
+# OPTIONAL: root operator installs after reviewing the dedicated headless seat.
+# Only the dedicated ordinary mixosd user may belong to mixos-input. uinput can
+# synthesize input beyond one application; never grant it to unrelated users.
+KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="mixos-input", MODE="0660", OPTIONS+="static_node=uinput"
