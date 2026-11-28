@@ -37,12 +37,12 @@ TypixLaunch 是面向 TypixDeck 掌上设备的双源显示、固件与 Linux �
 
 ## 项目结构
 
-- `firmware/`：ESP32-S3 固件与 STM32 QMK 键盘固件。
+- `firmware/`：ESP32-S3 固件（含预构建 `0x210000` 字体分区子集 `firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf`）与 STM32 QMK 键盘固件。
 - `linux/`：`mixosd` 主机服务、Wayland／RPD 桌面会话、触摸板、风扇控制与 udev／systemd 配置。
 - `protocol/`：USB 通信、键盘事件、混合显示应用与 OTA v2 协议规范。
 - `tools/`：交叉构建、发布打包、USB OTA 部署、字体／图标生成与离线检查工具。
 - `tests/`：主机侧 C／Python 单元测试、故障注入与 UI 渲染验证。
-- `assets/`：受管矢量图标来源（大型本地开机动画素材已通过 `.gitignore` 排除）。
+- `assets/`：受管矢量图标与原始字体来源（`assets/fonts/MiSans-Normal.ttf`、`MaterialSymbolsRounded.ttf` 及许可文件；大型本地开机动画素材已通过 `.gitignore` 排除）。
 - `docs/`：架构、构建、部署、OTA 与硬件说明文档。
 
 ## 快速导航

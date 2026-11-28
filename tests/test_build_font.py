@@ -1,11 +1,13 @@
 """Font construction tests; default suite creates its own small TrueType font.
 
-Opt in to real-font integration with MIXOS_TEST_FONT=D:\\AI\\MiSans-Normal.ttf.
-No board, network, compiler or proprietary font is needed for ordinary tests.
+Real-font integration automatically uses the tracked assets/fonts/MiSans-Normal.ttf
+(override with MIXOS_TEST_FONT=/path/to/MiSans-Normal.ttf).
+No board, network or compiler is needed for ordinary tests.
 """
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -277,10 +279,19 @@ class BuildTests(unittest.TestCase):
         self.assert_clean_failure()
 
 
-@unittest.skipUnless(os.environ.get("MIXOS_TEST_FONT"), "set MIXOS_TEST_FONT to enable real MiSans integration")
+def _real_font_source() -> Path | None:
+    if os.environ.get("MIXOS_TEST_FONT"):
+        return Path(os.environ["MIXOS_TEST_FONT"])
+    if font.DEFAULT_SOURCE.is_file():
+        return font.DEFAULT_SOURCE
+    return None
+
+
+@unittest.skipUnless(_real_font_source() is not None, "set MIXOS_TEST_FONT or provide assets/fonts/MiSans-Normal.ttf")
 class RealFontTests(unittest.TestCase):
     def test_real_misans_repeatable_and_complete_ui(self):
-        source = Path(os.environ["MIXOS_TEST_FONT"])
+        source = _real_font_source()
+        assert source is not None
         expected_hash = "1a5f4112daaa9473747c6834041646cc9b2c338cb40ab5dbb2f0161f8968ca10"
         self.assertEqual(source.stat().st_size, 8092724)
         self.assertEqual(font.sha256(source), expected_hash)
@@ -300,6 +311,29 @@ class RealFontTests(unittest.TestCase):
             self.assertLessEqual(first["output_bytes"], font.FONT_PARTITION_BYTES)
             print("Real MiSans reproducible subset:", first["output_sha256"], first["output_bytes"], "bytes")
         self.assertEqual(font.sha256(source), expected_hash)
+
+    def test_tracked_subset_font_and_manifest_match_current_ui(self):
+        subset_ttf = font.DEFAULT_OUTPUT
+        manifest_path = subset_ttf.with_suffix(subset_ttf.suffix + ".manifest.json")
+        self.assertTrue(subset_ttf.is_file(), f"missing tracked subset font: {subset_ttf}")
+        self.assertTrue(manifest_path.is_file(), f"missing tracked font manifest: {manifest_path}")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["status"], "verified")
+        self.assertEqual(manifest["source"], "assets/fonts/MiSans-Normal.ttf")
+        self.assertEqual(manifest["icon_source"], "assets/fonts/MaterialSymbolsRounded.ttf")
+        self.assertEqual(manifest["ui_source"], "firmware/esp32s3/main/mix_ui.c")
+        self.assertEqual(manifest["output"], "firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf")
+        self.assertEqual(manifest["source_sha256"], font.sha256(font.DEFAULT_SOURCE))
+        self.assertEqual(manifest["icons"]["source_sha256"], font.sha256(font.DEFAULT_ICONS))
+        self.assertEqual(manifest["output_sha256"], font.sha256(subset_ttf))
+        self.assertEqual(manifest["output_bytes"], subset_ttf.stat().st_size)
+        self.assertEqual(manifest["required_coverage_missing"], [])
+        self.assertEqual(manifest["ui_coverage_missing"], [])
+        self.assertEqual(manifest["load_verification"]["partition_padded_load"], "passed")
+        ui_raw = font.DEFAULT_UI.read_bytes()
+        ui_lf = ui_raw.replace(b"\r\n", b"\n")
+        ui_candidates = {font.hashlib.sha256(v).hexdigest() for v in (ui_raw, ui_lf, ui_lf.replace(b"\n", b"\r\n"))}
+        self.assertIn(manifest["ui_source_sha256"], ui_candidates)
 
 
 if __name__ == "__main__":

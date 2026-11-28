@@ -59,9 +59,7 @@ QMK 使用独立虚拟环境并在 Linux／WSL 中执行。完整构建还需本
 
 ## 字体与渲染依赖
 
-源字体和图标字体需要单独取得并核对授权；安装 Python 包不会自动获得字体。构建器支持 `--icons` 指定图标字体，默认查找 `build/icons/MaterialSymbolsRounded.ttf`。
-
-`MIXOS_TEST_FONT` 开启固定 MiSans 输入的集成测试；`MIXOS_TEST_RENDER_FONT` 开启真实字体渲染测试。它们不替代字体构建的输入参数。接口、固定输入限制和原生 FreeType 依赖见[字体构建](FONT_BUILD.md)及[渲染测试](ESP_FONT_BUILD.md)。
+原始文本字体（`assets/fonts/MiSans-Normal.ttf`）、图标字体（`assets/fonts/MaterialSymbolsRounded.ttf`）及预构建子集（`firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf`）已内置于仓库中，克隆后可直接运行 `python tools/build_font.py` 重建或直接测试；也支持通过 `--icons`、`MIXOS_TEST_FONT`、`MIXOS_TEST_RENDER_FONT` 显式覆盖路径。接口、固定输入限制和原生 FreeType 依赖见[字体构建](FONT_BUILD.md)及[渲染测试](ESP_FONT_BUILD.md)。
 
 ## 设备侧工具
 

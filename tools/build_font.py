@@ -25,16 +25,20 @@ from fontTools.ttLib.scaleUpem import scale_upem
 from fontTools.varLib import instancer
 from PIL import ImageFont, __version__ as pillow_version, features
 
+ROOT = Path(__file__).resolve().parents[1]
 FONT_PARTITION_BYTES = 0x400000
 FONT_PARTITION_OFFSET = "0x210000"
 # Seconds since 1904-01-01, corresponding to 2000-01-01T00:00:00Z.
 FIXED_SFNT_TIME = 3029529600
-DEFAULT_UI = Path(__file__).resolve().parents[1] / "firmware/esp32s3/main/mix_ui.c"
+DEFAULT_SOURCE = ROOT / "assets/fonts/MiSans-Normal.ttf"
+DEFAULT_OUTPUT = ROOT / "firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf"
+DEFAULT_UI = ROOT / "firmware/esp32s3/main/mix_ui.c"
 # Interface icons come from a second face. MiSans maps nothing in the Private
 # Use Area, so icon glyphs are purely additive and cannot displace a text
 # glyph; a UI codepoint in this range is looked up in the icon font instead of
 # being demanded from MiSans. Keep in sync with mix_ui.c's ICON_* literals.
-DEFAULT_ICONS = Path(__file__).resolve().parents[1] / "build/icons/MaterialSymbolsRounded.ttf"
+DEFAULT_ICONS = ROOT / "assets/fonts/MaterialSymbolsRounded.ttf"
+LEGACY_DEFAULT_ICONS = ROOT / "build/icons/MaterialSymbolsRounded.ttf"
 ICON_FIRST, ICON_LAST = 0xE000, 0xF8FF
 # The icon source is a four-axis variable font. FreeType would rasterize its
 # default instance, but shipping the variation tables to a device that can
@@ -334,12 +338,23 @@ def verify_pillow(data: bytes, required: set[int]) -> dict[str, object]:
             "scope": "Host rasterization only; terminal bbox diagnostic is not target framebuffer validation."}
 
 
+def record_path(path: Path) -> str:
+    """Use repo-relative POSIX paths for tracked inputs/outputs so manifests are portable."""
+    try:
+        return path.resolve().relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return str(path)
+
+
 def build(source: Path, output: Path, manifest: Path, *, ui_source: Path = DEFAULT_UI,
           icon_source: Path | None = None) -> dict[str, object]:
     # Same rule as ui_source: the real project layout is the default, so callers
     # that do not care about icons still build the image the firmware expects.
-    if icon_source is None and DEFAULT_ICONS.exists():
-        icon_source = DEFAULT_ICONS
+    if icon_source is None:
+        if DEFAULT_ICONS.exists():
+            icon_source = DEFAULT_ICONS
+        elif LEGACY_DEFAULT_ICONS.exists():
+            icon_source = LEGACY_DEFAULT_ICONS
     resolved = validate_paths(source, output, manifest, ui_source, icon_source)
     source, output, manifest, ui_source = resolved[:4]
     icon_source = resolved[4] if icon_source is not None else None
@@ -431,15 +446,15 @@ def build(source: Path, output: Path, manifest: Path, *, ui_source: Path = DEFAU
         record: dict[str, object] = {
             "schema": 2, "status": "verified", "format": "raw sfnt TrueType / glyf+loca / single face",
             "sfnt_signature_hex": "00010000", "head_timestamp_utc": "2000-01-01T00:00:00Z",
-            "source": str(source), "source_sha256": source_hash, "source_bytes": len(source_data),
+            "source": record_path(source), "source_sha256": source_hash, "source_bytes": len(source_data),
             "family": family, "style": style, "version": version, "fonttools_version": fontTools.__version__,
-            "ui_source": str(ui_source), "ui_source_sha256": hashlib.sha256(ui_data).hexdigest(),
+            "ui_source": record_path(ui_source), "ui_source_sha256": hashlib.sha256(ui_data).hexdigest(),
             "ui_extraction": "All printable UTF-8 C string literals, conservative superset; comments excluded; no macro expansion.",
             "ui_literal_count": len(literals), "ui_literals": literals,
             "ui_codepoints": len(ui_points), "ui_non_ascii_codepoints": len(ui_points - BASIC_LATIN),
             "ui_coverage_missing": codepoint_records(ui_points - output_cmap),
             "required_codepoints": len(required), "required_coverage_missing": codepoint_records(required - output_cmap),
-            "icon_codepoints": len(icons_required), "icon_source": str(icon_source) if icon_source else None,
+            "icon_codepoints": len(icons_required), "icon_source": record_path(icon_source) if icon_source else None,
             "icons": icon_record,
             "requested_codepoints": len(requested), "selected_requested_codepoints": len(selected),
             "included_codepoints": len(output_cmap), "glyphs": glyphs,
@@ -450,7 +465,7 @@ def build(source: Path, output: Path, manifest: Path, *, ui_source: Path = DEFAU
             "omitted_optional": codepoint_records(requested - available),
             "missing_policy": "ASCII, actual UI, EXTRA_TEXT and U+FFFD must exist (or use a listed alias); fail otherwise. Unavailable non-UI GB2312/Latin-1 are listed, never claimed covered. Unlisted fallback substitution is forbidden.",
             "included_unicode": [f"U+{cp:04X}" for cp in sorted(output_cmap)],
-            "output": str(output), "output_sha256": hashlib.sha256(data).hexdigest(), "output_bytes": len(data),
+            "output": record_path(output), "output_sha256": hashlib.sha256(data).hexdigest(), "output_bytes": len(data),
             "partition_offset": FONT_PARTITION_OFFSET, "partition_bytes": FONT_PARTITION_BYTES,
             "partition_spare_bytes": FONT_PARTITION_BYTES - len(data), "load_verification": load_check,
         }
@@ -479,8 +494,10 @@ def build(source: Path, output: Path, manifest: Path, *, ui_source: Path = DEFAU
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="read-only source raw .ttf")
-    parser.add_argument("output", type=Path, help="generated subset .ttf (previous result invalidated on rebuild)")
+    parser.add_argument("source", nargs="?", type=Path, default=DEFAULT_SOURCE,
+                        help=f"read-only source raw .ttf (default: {DEFAULT_SOURCE})")
+    parser.add_argument("output", nargs="?", type=Path, default=DEFAULT_OUTPUT,
+                        help=f"generated subset .ttf (default: {DEFAULT_OUTPUT}; previous result invalidated on rebuild)")
     parser.add_argument("--manifest", type=Path, help="JSON manifest (default: OUTPUT.manifest.json)")
     parser.add_argument("--ui-source", type=Path, default=DEFAULT_UI, help="UTF-8 C UI source (default: actual mix_ui.c)")
     parser.add_argument("--icons", type=Path, default=None,

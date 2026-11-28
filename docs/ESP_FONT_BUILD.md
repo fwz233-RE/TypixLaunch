@@ -55,7 +55,7 @@ python -m unittest discover -s tests -p test_preview_ui.py -v
 
 Windows 可用 `py -3.12` 运行测试。渲染测试通过 `tests/_support.py` 调用 WSL 编译器，发行版、用户和编译器配置见[测试指南](TESTING.md)；UI 测试中的 Clang 检查仍使用当前系统工具。
 
-普通渲染用例生成包含负边距、宽轮廓和超出名义下降线的合成 TTF。真实字体用例另行开启：
+普通渲染用例生成包含负边距、宽轮廓和超出名义下降线的合成 TTF；真实字体用例默认读取仓库内置的 `firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf`，也可通过 `MIXOS_TEST_RENDER_FONT` 指定其他路径：
 
 ```sh
 MIXOS_TEST_RENDER_FONT="/path/to/generated-font.ttf" python -m unittest discover -s tests -p test_ttf_render.py -v

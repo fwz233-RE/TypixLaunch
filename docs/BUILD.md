@@ -20,7 +20,7 @@ python tools/run_checks.py
 - 核对 `firmware/esp32s3/main/idf_component.yml`、`firmware/esp32s3/dependencies.lock` 和实际生成配置。
 - 显示仅保留 `1024×768`、RGB565 双缓冲、26 MHz 像素时钟和 16 行 bounce 缓冲的稳定路径；高刷与 RGB332 实验实现及配置入口已删除，CPU、PSRAM 和看门狗配置保持不变。
 - `firmware/esp32s3/codec_overlay.cmake` 将 ES8389 编译单元替换为本地覆盖实现；应检查解析出的完整组件和覆盖结果，而非直接修改受管理依赖。
-- 准备[字体构建](FONT_BUILD.md)生成的 TTF 和 manifest，驱动按固定名称读取 `build/font/MiSans-Normal-gb2312.ttf` 及其清单。
+- 字体产物与清单已随仓库预构建于 `firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf` 及其 `.manifest.json`（驱动优先读取该路径，回退读取 `build/font/MiSans-Normal-gb2312.ttf`）；若修改了 UI 文案或图标，运行 `python tools/build_font.py` 即可重新生成，详见[字体构建](FONT_BUILD.md)。
 - `tests/esp_font_build.py` 仍绑定已知恢复应用和先前候选的大小、摘要。它要求 `build/esp32s3` 内有匹配的保留副本，或能从现有产物严格核验并保存。
 
 **新的公开检出不具备这些恢复文件时，发布构建驱动会拒绝继续。** 当前没有命令行参数可为任意设备创建新基线；应另行审阅恢复基线和工具适配，不能删除摘要检查或伪造清单来通过。

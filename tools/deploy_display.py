@@ -203,7 +203,8 @@ def main():
                 raise RuntimeError(f'SSH operation exited {result.returncode}; inspect job before any retry')
 
         if a.stage:
-            font = ROOT / 'build/font/MiSans-Normal-gb2312.ttf'
+            tracked_font = ROOT / 'firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf'
+            font = tracked_font if (not a.stage_from_receipt and tracked_font.is_file()) else (ROOT / 'build/font/MiSans-Normal-gb2312.ttf')
             old_app = ROOT / 'build/esp32s3/current-device-app.bin'
             app = ROOT / 'firmware/esp32s3/build/mixos_esp32s3.bin'
             table = app.parent / 'partition_table/partition-table.bin'

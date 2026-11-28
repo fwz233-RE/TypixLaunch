@@ -32,15 +32,14 @@ MixOS 中的固件副本供本项目构建使用，不应把原始仓库作为�
 
 ## 字体与图标
 
-- MiSans 文本字体由使用者自行提供。当前真实字体集成测试固定输入为 MiSans 4.003，8,092,724 bytes，SHA-256 为 `1a5f4112daaa9473747c6834041646cc9b2c338cb40ab5dbb2f0161f8968ca10`。此摘要用于辨认测试素材，不是授权证明。
-- 该输入没有内嵌许可元数据；须向字体供应方取得并保存单独许可，确认子集化、合并图标及再分发条件后再发布。仓库许可不能授权未知来源字体。
-- 图标来自 [Google Material Design Icons / Material Symbols](https://github.com/google/material-design-icons)，上游许可入口为 [LICENSE](https://github.com/google/material-design-icons/blob/master/LICENSE)（Apache-2.0）。构建器读取用户准备的 Material Symbols Rounded 文件，不自动下载或固定其上游 commit。
-- 图标源文件摘要和固定轴实例写入字体 manifest；发布者还应保存所用下载版本或 commit 及许可副本，不能把可变的上游分支当成固定来源。
+- **MiSans 原始文本字体**：已随仓库收录于 `assets/fonts/MiSans-Normal.ttf`（MiSans 4.003，8,092,724 bytes，SHA-256 `1a5f4112daaa9473747c6834041646cc9b2c338cb40ab5dbb2f0161f8968ca10`）。MiSans 为小米科技有限责任公司免费商用字体，保留小米原知识产权与《MiSans 字体知识产权许可协议》约束，不受仓库根 MIT 许可覆盖；本固件及界面明确注明使用了 MiSans 字体。
+- **Google Material Symbols Rounded 原始图标字体**：已随仓库收录于 `assets/fonts/MaterialSymbolsRounded.ttf`（来自 [Google Material Design Icons / Material Symbols](https://github.com/google/material-design-icons) 固定 commit `40a7a292a79d9394157e1ea24f83d52d5e17c556`，15,141,224 bytes，SHA-256 `f1472f172c0fc4a922be22972e4752ccc54fe795ed82564ab6f6b097782f2dbc`），上游许可为 Apache-2.0，许可副本位于 `assets/fonts/LICENSE.MaterialSymbols.apache-2.0.txt`（SHA-256 `58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd`）。
+- **预构建 ESP32-S3 字体分区子集**：`firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf`（及其校验清单 `firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf.manifest.json`）由 `tools/build_font.py` 从上述原始 MiSans 与 Material Symbols 字体机械构建生成，包含 GB2312 文本字符、当前 `mix_ui.c` 全部界面文字及 23 个私用区界面图标，可直接写入 ESP32-S3 `0x210000` 字体分区。
 - 游戏入口使用同一字体中的官方 `sports_esports`（U+EA28）。其 70px A8 资源由 `tools/build_material_icon.py` 机械生成，固定 `FILL=0/wght=400/GRAD=0/opsz=24`，没有人工重描。来源固定为 Google 仓库 commit `40a7a292a79d9394157e1ea24f83d52d5e17c556`，字体 SHA-256 `f1472f172c0fc4a922be22972e4752ccc54fe795ed82564ab6f6b097782f2dbc`；许可副本与派生清单在 `build/icons/material-game-icon/`，头文件也记录完整来源。它随应用打包，不修改已安装的文本字体分区。
 
 字体工具依赖为 fontTools 4.60.1 和 Pillow 11.2.1，见 `tools/requirements-host.txt`。其上游分别保留 fontTools MIT 和 Pillow HPND 许可；实际 Pillow FreeType 引擎版本写入构建清单，与固件的 FreeType 版本分开记录。
 
-构建流程见[字体构建](FONT_BUILD.md)。原始字体、子集字体以及原仓库附带素材均须核对各自来源和授权，技术上可加载不代表可公开分发。
+构建流程见[字体构建](FONT_BUILD.md)。二次分发时请保留各自第三方来源声明与许可证文件。
 
 ## 终端输入法
 

@@ -58,7 +58,10 @@ def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--font", type=Path, default=ROOT / "build/font/MiSans-Normal-gb2312.ttf")
+    default_font = ROOT / "firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf"
+    if not default_font.is_file():
+        default_font = ROOT / "build/font/MiSans-Normal-gb2312.ttf"
+    parser.add_argument("--font", type=Path, default=default_font)
     parser.add_argument("--out", type=Path, default=ROOT / "build/ui-feedback-r6-preview")
     parser.add_argument("--no-sanitize", action="store_true", help="omit ASan/UBSan for a separate host timing run")
     parser.add_argument("--skip-images", action="store_true", help="run all pixel regressions without PNG encoding")

@@ -41,8 +41,8 @@ python tools/run_checks.py --staging
 
 ## 可选输入与跳过项
 
-- `MIXOS_TEST_FONT` 指向 MiSans 原始字体，启用重复构建与实际 UI 覆盖测试。当前用例固定检查源文件大小和摘要，并非任意 TTF 测试接口；见[字体构建](FONT_BUILD.md)。
-- `MIXOS_TEST_RENDER_FONT` 指向供原生测试使用的真实字体，通常为生成的 TTF；还需 FreeType 静态库，见下节。
+- `MIXOS_TEST_FONT` 可选覆盖默认测试源字体（未设置时自动使用仓库内置 `assets/fonts/MiSans-Normal.ttf`），执行重复构建、真实 UI 覆盖及内置子集一致性测试；见[字体构建](FONT_BUILD.md)。
+- `MIXOS_TEST_RENDER_FONT` 可选覆盖原生渲染测试使用的真实字体（未设置时自动使用仓库内置 `firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf`）；仍需 FreeType 静态库，见下节。
 - `MIXOS_CHECK_STAGING=1` 开启本地发布记录一致性检查。
 
 其他跳过原因还包括：Linux PTY／原始串口／文件锁／定时器支持、编译器缺失、链接权限、IDF 或 TinyUSB 源码缺失，以及本地恢复镜像和归档证据缺失。

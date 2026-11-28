@@ -173,12 +173,15 @@ def report():
     effective_config = {'CONFIG_' + key: value for key, value in build_config.items()}
     rtc_layout = [line for line in symbols.splitlines()
                   if line.split()[-1:] and line.split()[-1] in ('mix_ota_rtc_diagnostics', 'retained')]
-    manifest_path = ROOT / "build/font/MiSans-Normal-gb2312.ttf.manifest.json"
+    font_path = ROOT / "firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf"
+    if not font_path.is_file():
+        font_path = ROOT / "build/font/MiSans-Normal-gb2312.ttf"
+    manifest_path = font_path.with_suffix(font_path.suffix + ".manifest.json")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     ui_bytes = (ROOT / "firmware/esp32s3/main/mix_ui.c").read_bytes()
     ui_sha = hashlib.sha256(ui_bytes).hexdigest()
     ui_crlf_sha = hashlib.sha256(ui_bytes.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")).hexdigest()
-    font = info(ROOT / "build/font/MiSans-Normal-gb2312.ttf")
+    font = info(font_path)
     font_provenance = {"manifest": info(manifest_path), "font": font,
                        "font_hash_matches": font["sha256"] == manifest["output_sha256"],
                        "ui_exact_hash_matches": ui_sha == manifest["ui_source_sha256"],

@@ -8,7 +8,7 @@ $env:MIXOS_HOST_CC = 'clang'
 py -3 tests/render_ui_feedback_r6.py --strict-layout
 ```
 
-默认读取现有 `build/font/MiSans-Normal-gb2312.ttf` 和 `build/host-freetype/libfreetyped.a`。Windows 通过 `tests/_support.py` 使用 WSL；机器相关覆盖参数为 `MIXOS_WSL_DISTRO`、`MIXOS_WSL_USER`、`MIXOS_HOST_CC`。缺少字体或 FreeType 静态库直接报错，不下载依赖、不连接设备、不构建固件。
+默认读取仓库内置 `firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf`（不存在时回退 `build/font/MiSans-Normal-gb2312.ttf`）和 `build/host-freetype/libfreetyped.a`。Windows 通过 `tests/_support.py` 使用 WSL；机器相关覆盖参数为 `MIXOS_WSL_DISTRO`、`MIXOS_WSL_USER`、`MIXOS_HOST_CC`。缺少字体或 FreeType 静态库直接报错，不下载依赖、不连接设备、不构建固件。
 
 ## 输出
 

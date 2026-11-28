@@ -18,6 +18,15 @@ except ImportError:
 
 OUT = ROOT / "build/host-font-render"
 FT = ROOT / "firmware/esp32s3/managed_components/espressif__freetype/freetype"
+DEFAULT_RENDER_FONT = ROOT / "firmware/esp32s3/fonts/MiSans-Normal-gb2312.ttf"
+
+
+def _render_font() -> Path | None:
+    if os.environ.get("MIXOS_TEST_RENDER_FONT"):
+        return Path(os.environ["MIXOS_TEST_RENDER_FONT"])
+    if DEFAULT_RENDER_FONT.is_file():
+        return DEFAULT_RENDER_FONT
+    return None
 
 
 def linux(path):
@@ -86,9 +95,9 @@ class TtfRendererTests(unittest.TestCase):
         self.assertIn("Notes 34px cells passed", output)
         print(output.strip())
 
-    @unittest.skipUnless(os.environ.get("MIXOS_TEST_RENDER_FONT"), "set MIXOS_TEST_RENDER_FONT for real-font rendering")
+    @unittest.skipUnless(_render_font() is not None, "set MIXOS_TEST_RENDER_FONT or provide tracked subset font")
     def test_real_font_lifecycle_and_ink_preservation(self):
-        output = execute([linux(self.exe), linux(Path(os.environ["MIXOS_TEST_RENDER_FONT"]))])
+        output = execute([linux(self.exe), linux(_render_font())])
         self.assertIn("ink preservation passed", output)
         self.assertIn("Terminal contrast passed: 256 coverage levels", output)
         self.assertIn("Notes 34px cells passed", output)
@@ -106,9 +115,9 @@ class TtfRendererTests(unittest.TestCase):
     def test_synthetic_uniform_cell_proportions(self):
         self.check_cell_proportions(self.synthetic)
 
-    @unittest.skipUnless(os.environ.get("MIXOS_TEST_RENDER_FONT"), "set MIXOS_TEST_RENDER_FONT for real-font rendering")
+    @unittest.skipUnless(_render_font() is not None, "set MIXOS_TEST_RENDER_FONT or provide tracked subset font")
     def test_real_font_uniform_cell_proportions(self):
-        self.check_cell_proportions(Path(os.environ["MIXOS_TEST_RENDER_FONT"]))
+        self.check_cell_proportions(_render_font())
 
     def check_clipped_text(self, font):
         output = execute([linux(self.exe), linux(font), "--clipped-text"])
@@ -120,9 +129,9 @@ class TtfRendererTests(unittest.TestCase):
     def test_synthetic_clipped_text_bounds_and_full_render_equivalence(self):
         self.check_clipped_text(self.synthetic)
 
-    @unittest.skipUnless(os.environ.get("MIXOS_TEST_RENDER_FONT"), "set MIXOS_TEST_RENDER_FONT for real-font rendering")
+    @unittest.skipUnless(_render_font() is not None, "set MIXOS_TEST_RENDER_FONT or provide tracked subset font")
     def test_real_font_clipped_text_bounds_and_full_render_equivalence(self):
-        self.check_clipped_text(Path(os.environ["MIXOS_TEST_RENDER_FONT"]))
+        self.check_clipped_text(_render_font())
 
     def check_cache(self, font):
         output = execute([linux(self.exe), linux(font), "--cache-benchmark"])
@@ -136,9 +145,9 @@ class TtfRendererTests(unittest.TestCase):
     def test_synthetic_cache_reuse_pressure_and_lifetime(self):
         self.check_cache(self.synthetic)
 
-    @unittest.skipUnless(os.environ.get("MIXOS_TEST_RENDER_FONT"), "set MIXOS_TEST_RENDER_FONT for real-font rendering")
+    @unittest.skipUnless(_render_font() is not None, "set MIXOS_TEST_RENDER_FONT or provide tracked subset font")
     def test_real_font_cache_reuse_pressure_and_lifetime(self):
-        self.check_cache(Path(os.environ["MIXOS_TEST_RENDER_FONT"]))
+        self.check_cache(_render_font())
 
     def test_startup_initializes_font_before_ui(self):
         main = (ROOT / "firmware/esp32s3/main/main.c").read_text(encoding="utf-8")
