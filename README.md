@@ -4,6 +4,18 @@ TypixLaunch 是面向 TypixDeck 掌上设备的双源显示、固件与 Linux �
 
 固件外显产品名为 **TypixOS 1.0.0**；`mixosd`、`/opt/mixos`、`MIXOS_*`、`X-MixOS-*` 及构建产物名 `mixos_esp32s3` 作为内部兼容标识保留。
 
+## 页面预览
+
+> 以下截图由当前固件 UI 渲染引擎（`firmware/esp32s3/main/mix_ui.c` + FreeType，1024×768 RGB565）按实机分辨率直接输出。
+
+| 设备概览仪表盘（1:1 30 mm 散热风扇） | 散热风扇 4 档温控 |
+| :---: | :---: |
+| ![设备概览仪表盘](docs/images/dashboard.png) | ![散热风扇 4 档温控](docs/images/fan-control.png) |
+| **设置中心（8 项固定分区）** | **12 套深浅主题（纸白森林示例）** |
+| ![设置中心](docs/images/settings-menu.png) | ![12 套主题切换](docs/images/themes.png) |
+| **电源监控与库仑自学习** | **本地维护终端（80×27 ANSI）** |
+| ![电源与电池监控](docs/images/power.png) | ![本地维护终端](docs/images/terminal.png) |
+
 ## 核心功能
 
 - **Linux 默认桌面与保活切屏**：CM5／CM4 直接通过 DPI DRM 输出原生 Wayland 桌面（Raspberry Pi Desktop `labwc-pi`，并兼容 Weston 图形应用），支持 `YIELD`／`CLAIM` 无销毁切屏，切换至 ESP32 界面时后台桌面会话保持运行。
