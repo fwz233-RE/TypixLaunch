@@ -55,7 +55,7 @@ mixos-esp-update apply --package /path/to/release --device /dev/serial/by-id/DEV
 ## 字体与键盘
 
 - 字体独立于应用分区。生成字体需检查字符覆盖、文件长度、授权和目标分区，不能通过截断文件适配容量；见 [字体构建](FONT_BUILD.md)。
-- STM32 键盘有独立芯片、ROM 身份和恢复路径。键盘刷写不得误选 ESP32，也不能把 DFU 离开成功当作按键可用；见 [键盘刷写](KEYBOARD_FLASH.md)。
+- STM32 键盘有独立芯片、ROM 身份和恢复路径。TypixLaunch 的 ESP32 固件仅支持配套定制 STM32 键盘固件的 `KEYBOARD_V1` I²C 协议，**不兼容原厂 I²C v0 / USB HID 键盘固件**，首次部署时必须同步刷入配套 STM32 固件；键盘刷写不得误选 ESP32，也不能把 DFU 离开成功当作按键可用，详见 [键盘刷写](KEYBOARD_FLASH.md)。
 - 普通 ESP32 应用更新不应顺带刷写 bootloader、分区表、字体、键盘或清空 NVS。
 
 ## 异常处理与运行记录

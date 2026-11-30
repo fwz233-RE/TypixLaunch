@@ -2,6 +2,8 @@
 
 `tools/flash_keyboard_on_pi.py` 是针对 STM32F042G6U6 键盘的单次部署工具，要求已审阅的 `dfu-util 0.11`。它不刷写 ESP32、不切换 USB Hub、不停止 `mixosd`，也不负责自动让正在运行的键盘进入 ROM。
 
+TypixLaunch 的 ESP32-S3 固件仅支持配套 STM32 键盘固件的 `KEYBOARD_V1` I²C 协议（不兼容原厂 USB HID / I²C v0 键盘固件）。首次安装 TypixLaunch 时，必须同步将配套 STM32 键盘原始镜像（`.raw.bin`）刷入键盘 MCU，否则 ESP32 侧将保持键盘离线，无法通过 `□` 键切屏或在 ESP 界面／维护终端使用物理键盘。
+
 ## 固定目标约束
 
 当前实现固定了板卡拓扑：键盘位于 Linux USB 路径 `5-1.1`，ESP32 位于 `5-1.2`。这些是程序的安全策略，不是所有设备的通用地址；拓扑不同需要独立审阅适配，不能仅放宽命令参数。
